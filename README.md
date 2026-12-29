@@ -38,15 +38,31 @@ python main.py -i data/input.txt -m stats
 - -i, --input — путь к входному .txt файлу (обязательный)
 - -o, --output — путь к выходному файлу (по умолчанию data/output.txt)
 - -m, --mode — режим работы: process, analyze или stats (по умолчанию process)
-- -v, --verbose — подробный вывод шагов через декоратор log_calls
+- -v, --verbose — показывать сообщения DEBUG в консоли
 - --thickness — толщина нарезки в мм (float)
 - --sauce — соус для маринования (str)
 - --temperature — температура нагрева в °C (int)
 
-## Запуск тестов
+## Логирование
+Логи пишутся в консоль и в `data/app.log` (дозапись).
+- DEBUG: шаги конвейера и вызовы функций (в консоли только с `-v`)
+- INFO: успешный запуск
+- WARNING: пустой файл, повторная попытка
+- ERROR: ошибки данных и файлов
+
+## Тестирование
 ```bash
-python -m unittest discover tests -v
+pip install -r requirements.txt
+pytest tests/ -v
 ```
+
+## Покрытие кода
+```bash
+coverage run -m pytest tests/ -v
+coverage report
+coverage html
+```
+Результат: 98%, подробности в REPORT_COVERAGE.md.
 
 ## Автор
 Головнин Максим, группа ИТ-1
