@@ -1,18 +1,24 @@
-"""Тесты для пакета recipecli.pipeline."""
+"""Тесты класса CookingPipeline."""
 
-import sys
-import unittest
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import pytest
 
 from recipecli.factories import create_heater, create_slicer
 from recipecli.pipeline import CookingPipeline
 
 
-class TestCookingPipeline(unittest.TestCase):
-    def test_process_and_iter(self) -> None:
-        pipe = CookingPipeline([create_slicer(2.0), create_heater(100)])
-        self.assertEqual(len(pipe), 2)
-        self.assertEqual(len(list(pipe)), 2)
-        self.assertEqual(pipe.process(["картофель"]), ["картофель_sliced_2.0mm_heated_100°C"])
+@pytest.fixture
+def operations():
+    return [create_slicer(2.0), create_heater(100)]
+
+
+def test_process_applies_operations_in_order(operations):
+    result = CookingPipeline(operations).process(["лук"])
+    assert result == ["лук_sliced_2.0mm_heated_100°C"]
+
+
+def test_len_returns_operation_count(operations):
+    assert len(CookingPipeline(operations)) == 2
+
+
+def test_iter_returns_operations(operations):
+    assert list(CookingPipeline(operations)) == operations

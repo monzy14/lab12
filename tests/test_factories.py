@@ -1,20 +1,43 @@
-"""Тесты для пакета recipecli.factories."""
+"""Тесты фабрик операций."""
 
-import sys
-import unittest
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import pytest
 
 from recipecli.factories import create_heater, create_marinator, create_pipeline, create_slicer
 
 
-class TestFactories(unittest.TestCase):
-    def test_slicer_and_marinator(self) -> None:
-        self.assertEqual(create_slicer(2.0)(["мясо"]), ["мясо_sliced_2.0mm"])
-        self.assertEqual(create_marinator("соус")(["мясо"]), ["мясо_in_соус"])
+@pytest.fixture
+def ingredients():
+    return ["мясо", "лук"]
 
-    def test_pipeline_empty_and_full(self) -> None:
-        pipe = create_pipeline([create_slicer(2.0), create_heater(80)])
-        self.assertEqual(pipe(["лук"]), ["лук_sliced_2.0mm_heated_80°C"])
-        self.assertEqual(pipe([]), [])
+
+@pytest.mark.parametrize("thickness", [1.0, 2.0, 5.5])
+def test_slicer_adds_thickness(thickness, ingredients):
+    result = create_slicer(thickness)(ingredients)
+    assert result[0] == f"мясо_sliced_{thickness}mm"
+
+
+def test_marinator_processes_all_ingredients(ingredients):
+    result = create_marinator("соус")(ingredients)
+    assert result == ["мясо_in_соус", "лук_in_соус"]
+
+
+def test_heater_adds_temperature():
+    assert create_heater(80)(["лук"]) == ["лук_heated_80°C"]
+
+
+def test_slicer_returns_empty_list_for_empty_input():
+    assert create_slicer(2.0)([]) == []
+
+
+def test_heater_accepts_zero_temperature():
+    assert create_heater(0)(["лук"]) == ["лук_heated_0°C"]
+
+
+def test_factories_are_independent():
+    first, second = create_heater(100), create_heater(200)
+    assert first(["лук"]) != second(["лук"])
+
+
+def test_create_pipeline_keeps_order():
+    pipe = create_pipeline([create_slicer(2.0), create_heater(80)])
+    assert pipe(["лук"]) == ["лук_sliced_2.0mm_heated_80°C"]

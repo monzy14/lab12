@@ -1,19 +1,29 @@
-"""Тесты для пакета recipecli.analyzers."""
+"""Тесты класса Recipe."""
 
-import sys
-import unittest
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import pytest
 
 from recipecli.analyzers import Recipe
 from recipecli.factories import create_slicer
 
 
-class TestRecipe(unittest.TestCase):
-    def test_recipe_call_and_history(self) -> None:
-        recipe = Recipe(["мясо", "лук"])
-        recipe(create_slicer(3.0))
-        self.assertEqual(len(recipe), 2)
-        self.assertEqual(recipe.history(), ["Резка 3.0мм"])
-        self.assertIn("мясо_sliced_3.0mm", str(recipe))
+@pytest.fixture
+def recipe():
+    return Recipe(["мясо", "лук", "морковь", "соль"])
+
+
+def test_len_returns_ingredient_count(recipe):
+    assert len(recipe) == 4
+
+
+def test_call_applies_operation(recipe):
+    recipe(create_slicer(3.0))
+    assert "мясо_sliced_3.0mm" in str(recipe)
+
+
+def test_history_stores_operation_names(recipe):
+    recipe(create_slicer(3.0))
+    assert recipe.history() == ["Резка 3.0мм"]
+
+
+def test_str_shows_only_three_ingredients(recipe):
+    assert str(recipe) == "Recipe: мясо, лук, морковь"
