@@ -1,6 +1,9 @@
 """Класс CookingPipeline из Задания 4 ЛР №8."""
 
+import logging
 from typing import Callable, Iterator
+
+logger = logging.getLogger("recipecli")
 
 Operation = Callable[[list[str]], list[str]]
 
@@ -16,7 +19,7 @@ class CookingPipeline:
         current = ingredients
         for op in self._operations:
             current = op(current)
-            print(f"[{op.__name__}] -> {', '.join(current)}")
+            logger.debug(f"[{op.__name__}] -> {', '.join(current)}")
         return current
 
     def __len__(self) -> int:

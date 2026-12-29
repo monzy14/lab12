@@ -1,12 +1,13 @@
 import argparse
-import logging
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
 
 from recipecli import Recipe, CookingPipeline
 from recipecli.factories import create_slicer, create_marinator, create_heater
+from recipecli.logger import setup_logging
 
 
 def parse_args():
@@ -41,19 +42,15 @@ def get_statistics(data):
 def main():
     args = parse_args()
 
+    logger = setup_logging(Path("data/app.log"), args.verbose)
     os.makedirs("data", exist_ok=True)
-    logging.basicConfig(
-        filename="data/app.log",
-        level=logging.INFO,
-        format="%(asctime)s [%(levelname)s] %(message)s",
-        encoding="utf-8",
-    )
 
     try:
         with open(args.input, "r", encoding="utf-8") as f:
             items = [line.strip() for line in f if line.strip()]
 
         if not items:
+            logger.warning("Файл пуст")
             raise ValueError("Входной файл пуст")
 
         if args.mode == "process":
@@ -85,20 +82,17 @@ def main():
             f.write(output_text)
 
         print(output_text.strip())
-        logging.info("Успешный запуск в режиме %s", args.mode)
+        logger.info("Успешный запуск в режиме %s", args.mode)
         return 0
 
     except ValueError as err:
-        print(f"Ошибка данных: {err}")
-        logging.error("Ошибка данных: %s", err)
+        logger.error("Ошибка данных: %s", err)
         return 1
     except OSError as err:
-        print(f"Ошибка файла: {err}")
-        logging.error("Ошибка файла: %s", err)
+        logger.error("Ошибка файла: %s", err)
         return 2
     except Exception as err:
-        print(f"Непредвиденная ошибка: {err}")
-        logging.error("Непредвиденная ошибка: %s", err)
+        logger.error("Непредвиденная ошибка: %s", err)
         return 3
 
 

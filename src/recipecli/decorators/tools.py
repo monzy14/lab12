@@ -1,16 +1,19 @@
 """Декораторы из Задания 2 ЛР №8."""
 
 import functools
+import logging
 from typing import Any, Callable
+
+logger = logging.getLogger("recipecli")
 
 
 def log_calls(func: Callable[..., Any]) -> Callable[..., Any]:
     """Логирует вызов функции, аргументы и результат."""
     @functools.wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
-        print(f"[LOG] Вызов '{func.__name__}' с аргументами {args} {kwargs}")
+        logger.debug(f"[LOG] Вызов '{func.__name__}' с аргументами {args} {kwargs}")
         result = func(*args, **kwargs)
-        print(f"[LOG] Результат: {result}")
+        logger.debug(f"[LOG] Результат: {result}")
         return result
     return wrapper
 
@@ -36,6 +39,7 @@ def retry(times: int = 3) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
                     return func(*args, **kwargs)
                 except Exception as e:
                     last_exception = e
+                    logger.warning(f"[RETRY] {func.__name__}: {e}")
             raise last_exception  # type: ignore[misc]
         return wrapper
     return decorator

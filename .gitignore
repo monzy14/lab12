@@ -6,3 +6,8 @@ venv/
 .vscode/
 data/output.txt
 data/app.log
+.pytest_cache/
+.coverage
+htmlcov/
+*.prof
+*.out
